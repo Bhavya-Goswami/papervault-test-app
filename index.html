@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaperVault India — Test App</title>
+<style>
+  :root{
+    --bg:#0b1120; --bg2:#0f172a; --panel:#16213a; --panel2:#1b2a47;
+    --line:#26375a; --line2:#324a75; --text:#e8eefc; --muted:#93a5c4; --faint:#6b7fa3;
+    --accent:#38bdf8; --accent2:#818cf8; --green:#34d399; --amber:#fbbf24; --red:#f87171; --violet:#c084fc;
+    --radius:14px; --shadow:0 10px 30px rgba(2,6,20,.45);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:ui-sans-system,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:
+    radial-gradient(900px 420px at 85% -10%,rgba(56,189,248,.14),transparent 60%),
+    radial-gradient(700px 380px at -10% 0%,rgba(129,140,248,.12),transparent 55%),var(--bg);color:var(--text);min-height:100vh}
+  a{color:var(--accent)}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(11,17,32,.82);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px}
+  .logo{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:19px;color:#06283d;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 4px 14px rgba(56,189,248,.35)}
+  .brand b{font-size:17px;letter-spacing:.2px}
+  .brand span{display:block;font-size:11.5px;color:var(--muted)}
+  .api-pill{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--panel)}
+  .api-pill code{color:var(--text);font-size:12px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--faint);flex:none}
+  .dot.ok{background:var(--green);box-shadow:0 0 8px rgba(52,211,153,.8)}
+  .dot.bad{background:var(--amber);box-shadow:0 0 8px rgba(251,191,36,.8)}
+
+  .layout{max-width:1180px;margin:0 auto;padding:26px 20px 70px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+  @media (max-width:920px){.layout{grid-template-columns:1fr}}
+
+  /* ---------- search hero ---------- */
+  .hero h1{font-size:30px;margin:2px 0 6px;letter-spacing:-.02em}
+  .hero p{color:var(--muted);margin:0 0 18px;font-size:14.5px;max-width:640px}
+  .search-card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+  .search-row{display:flex;gap:10px}
+  .search-box{position:relative;flex:1}
+  .search-box svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.55}
+  .search-box input{width:100%;padding:13px 14px 13px 42px;font-size:15.5px;border-radius:12px;border:1px solid var(--line2);
+    background:#0a1224;color:var(--text)}
+  .search-box input::placeholder{color:var(--faint)}
+  .btn{border:none;border-radius:12px;padding:12px 20px;font-weight:700;font-size:14.5px;transition:transform .08s,opacity .15s}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),#0ea5e9);color:#03293f}
+  .btn.ghost{background:#0a1224;color:var(--text);border:1px solid var(--line2);font-weight:600}
+  .btn:disabled{opacity:.45;cursor:default;transform:none}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .filters label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);display:flex;flex-direction:column;gap:5px;font-weight:700}
+  .filters select,.filters input{padding:8px 11px;font-size:13.5px;border-radius:9px;border:1px solid var(--line2);background:#0a1224;color:var(--text);min-width:128px;text-transform:none;letter-spacing:0;font-weight:500}
+  .examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  .examples span{font-size:12px;color:var(--faint)}
+  .chip{font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);background:#0a1224;color:var(--muted);transition:all .15s}
+  .chip:hover{color:var(--text);border-color:var(--accent);background:#10203c}
+
+  /* ---------- results meta / cards ---------- */
+  .meta-line{color:var(--muted);font-size:13px;margin:20px 2px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .meta-line .sep{opacity:.4}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px 14px;margin-bottom:12px;
+    border-left:4px solid var(--line2);transition:border-color .15s,transform .15s;animation:fadein .25s ease}
+  .card:hover{border-color:var(--line2)}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .card.t-previous_year_question_paper{border-left-color:var(--accent)}
+  .card.t-sample_paper{border-left-color:var(--violet)}
+  .card.t-question_bank{border-left-color:var(--amber)}
+  .card.t-answer_key{border-left-color:var(--green)}
+  .card.t-marking_scheme{border-left-color:#fb923c}
+  .card h3{margin:0 0 9px;font-size:16.5px;line-height:1.35;font-weight:650}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .badge{font-size:11.5px;padding:3.5px 10px;border-radius:999px;background:#0a1224;border:1px solid var(--line);color:var(--muted);font-weight:600}
+  .badge.dtype{color:#bfe6ff;border-color:#155e86;background:#082f49}
+  .badge.v-verified_official{color:#a7f3d0;border-color:#065f46;background:#022c22}
+  .badge.v-validated{color:#bfdbfe;border-color:#1d4ed8;background:#0b1e4b}
+  .badge.v-discovered{color:#fde68a;border-color:#92400e;background:#2b1d04}
+  .badge.v-unavailable,.badge.v-invalid{color:#fecaca;border-color:#991b1b;background:#2b0606}
+  .actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .open-btn{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--accent),#0ea5e9);color:#03293f!important;
+    font-weight:700;font-size:13.5px;padding:8px 16px;border-radius:10px;text-decoration:none}
+  .open-btn:hover{filter:brightness(1.08)}
+  .mini-btn{background:#0a1224;color:var(--muted);border:1px solid var(--line2);border-radius:10px;padding:8px 13px;font-size:13px;font-weight:600}
+  .mini-btn:hover{color:var(--text);border-color:var(--accent)}
+  .score{margin-left:auto;font-size:12.5px;color:var(--faint)}
+  .src{font-size:12px;color:var(--faint);margin-top:11px;word-break:break-all}
+  .src b{color:var(--muted);font-weight:600}
+
+  .skel{border-radius:var(--radius);border:1px solid var(--line);padding:18px;margin-bottom:12px;background:var(--panel)}
+  .skel i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#1b2a47 25%,#273b63 50%,#1b2a47 75%);background-size:200% 100%;animation:shimmer 1.2s infinite;margin-bottom:10px}
+  .skel i:last-child{width:45%}
+  @keyframes shimmer{to{background-position:-200% 0}}
+
+  .empty,.error-box{text-align:center;padding:44px 20px;border:1px dashed var(--line2);border-radius:var(--radius);color:var(--muted);background:rgba(22,33,58,.5)}
+  .empty .big{font-size:34px;margin-bottom:8px}
+  .error-box{color:#fecaca;border-color:#7f1d1d}
+  .error-box button{margin-top:12px}
+
+  .pager{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:18px}
+  .pager .info{color:var(--muted);font-size:13px;min-width:110px;text-align:center}
+
+  /* ---------- sidebar ---------- */
+  .side{display:flex;flex-direction:column;gap:16px;position:sticky;top:76px}
+  @media (max-width:920px){.side{position:static}}
+  .side-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .side-card h2{font-size:14px;margin:0 0 4px;letter-spacing:.02em}
+  .side-card .hint{font-size:12px;color:var(--faint);margin:0 0 12px}
+  .src-row{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+  .src-row:first-of-type{border-top:none}
+  .src-row .dot{margin-top:4px}
+  .src-row b{font-size:13px;display:block}
+  .src-row .st{font-size:11.5px;color:var(--muted)}
+  .src-row .err{font-size:11px;color:#fca5a5;display:block;margin-top:2px;line-height:1.45}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:12px;color:var(--muted)}
+  .legend .badge{justify-items:start;width:fit-content}
+  .side-card p.small{font-size:12px;color:var(--faint);line-height:1.55;margin:10px 0 0}
+
+  /* ---------- dialog ---------- */
+  dialog{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:18px;max-width:660px;width:94%;padding:22px 24px;box-shadow:var(--shadow)}
+  dialog::backdrop{background:rgba(3,7,18,.75);backdrop-filter:blur(3px)}
+  dialog h3{margin:0 0 4px;font-size:19px;line-height:1.35}
+  .d-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;margin:16px 0}
+  @media (max-width:560px){.d-grid{grid-template-columns:1fr 1fr}}
+  .d-grid dt{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);font-weight:700}
+  .d-grid dd{margin:3px 0 0;font-size:13.5px;word-break:break-word}
+  dialog pre{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.6;color:var(--muted);
+    background:#0a1224;border:1px solid var(--line);border-radius:12px;padding:14px;max-height:230px;overflow:auto;margin:8px 0 0}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;word-break:break-all}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,16px);background:#0a1224;border:1px solid var(--line2);
+    color:var(--text);padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:50;box-shadow:var(--shadow)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  footer{max-width:1180px;margin:0 auto;padding:0 20px 34px;color:var(--faint);font-size:12px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="logo">P</div>
+    <div class="brand"><b>PaperVault India</b><span>Live previous-year paper discovery · test app</span></div>
+    <div class="api-pill" id="apiPill"><span class="dot" id="apiDot"></span><span id="apiPillText">API <code>127.0.0.1:8000</code></span></div>
+  </div>
+</header>
+
+<div class="layout">
+  <main>
+    <section class="hero">
+      <h1>Find previous-year papers</h1>
+      <p>Searches the database first, then crawls official board websites live (CBSE, GSEB, CISCE, NTA), validates PDFs, and merges deduplicated results. First-time searches can take up to ~30s.</p>
+      <div class="search-card">
+        <form id="searchForm" class="search-row">
+          <div class="search-box">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#93a5c4" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <input type="text" id="q" value="CBSE Class 10 Mathematics 2024" placeholder="CBSE Class 12 Physics 2023 · JEE Main 2025 · ICSE Class 10 Maths 2025" required aria-label="Search query">
+          </div>
+          <button type="submit" class="btn primary" id="searchBtn">Search</button>
+          <button type="button" class="btn ghost" id="refreshBtn" title="Force fresh live discovery, bypassing cache">↻ Fresh</button>
+        </form>
+        <div class="filters">
+          <label>Board
+            <select id="f-board"><option value="">Any board</option><option>CBSE</option><option>GSEB</option><option>CISCE</option><option>NTA</option></select>
+          </label>
+          <label>Class
+            <select id="f-class"><option value="">Any class</option></select>
+          </label>
+          <label>Year
+            <input type="number" id="f-year" placeholder="Any" min="1990" max="2100" style="min-width:100px">
+          </label>
+          <label>Document type
+            <select id="f-doctype">
+              <option value="">All types</option>
+              <option value="previous_year_question_paper">Previous-year paper</option>
+              <option value="sample_paper">Sample paper</option>
+              <option value="question_bank">Question bank</option>
+              <option value="answer_key">Answer key</option>
+              <option value="marking_scheme">Marking scheme</option>
+            </select>
+          </label>
+          <label>Per page
+            <select id="f-size" style="min-width:84px"><option>10</option><option selected>20</option><option>50</option></select>
+          </label>
+        </div>
+        <div class="examples">
+          <span>Try:</span>
+          <button type="button" class="chip" data-q="CBSE Class 10 Mathematics 2024">CBSE 10 · Maths 2024</button>
+          <button type="button" class="chip" data-q="ICSE Class 10 Mathematics 2025">ICSE 10 · Maths 2025</button>
+          <button type="button" class="chip" data-q="JEE Main 2025">JEE Main 2025</button>
+          <button type="button" class="chip" data-q="JEE Advanced 2024">JEE Advanced 2024</button>
+          <button type="button" class="chip" data-q="GSEB Class 12 Accountancy question bank">GSEB question bank</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="meta-line" id="resultMeta" aria-live="polite"></div>
+    <div id="results"></div>
+
+    <div class="pager" id="pager" hidden>
+      <button class="btn ghost" id="prevBtn">← Prev</button>
+      <span class="info" id="pageInfo"></span>
+      <button class="btn ghost" id="nextBtn">Next →</button>
+    </div>
+  </main>
+
+  <aside class="side">
+    <section class="side-card">
+      <h2>Sources</h2>
+      <p class="hint">Live crawl health per official board portal. A source flips to <b>ok</b> after its first search.</p>
+      <div id="statusList"><div class="src-row"><span class="dot"></span><div><b>Checking API…</b></div></div></div>
+    </section>
+    <section class="side-card">
+      <h2>Document types</h2>
+      <p class="hint">Never conflated — each card is labelled by its real type.</p>
+      <div class="legend">
+        <span class="badge dtype">Previous-year</span>
+        <span class="badge dtype" style="color:#e9d5ff;border-color:#6b21a8;background:#2e1065">Sample paper</span>
+        <span class="badge dtype" style="color:#fde68a;border-color:#92400e;background:#2b1d04">Question bank</span>
+        <span class="badge dtype" style="color:#a7f3d0;border-color:#065f46;background:#022c22">Answer key</span>
+        <span class="badge dtype" style="color:#fed7aa;border-color:#9a3412;background:#2b1204">Marking scheme</span>
+      </div>
+      <p class="small"><b style="color:var(--muted)">Verification:</b> <span style="color:#a7f3d0">verified</span> = validated PDF from an official domain · <span style="color:#bfdbfe">validated</span> = real PDF/ZIP checked · <span style="color:#fde68a">discovered</span> = found live, not yet downloaded. CBSE previous papers are official ZIP bundles.</p>
+    </section>
+  </aside>
+</div>
+
+<footer>PaperVault India test frontend · Backend API at <span class="mono">http://127.0.0.1:8000</span> · Docs at <span class="mono">/docs</span></footer>
+
+<dialog id="detailDialog" aria-labelledby="d-title">
+  <h3 id="d-title"></h3>
+  <div id="d-badges" class="badges" style="margin-top:8px"></div>
+  <dl class="d-grid" id="d-fields"></dl>
+  <dt style="font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);font-weight:700">Extracted text</dt>
+  <pre id="d-text">—</pre>
+  <div style="display:flex;gap:9px;margin-top:16px;flex-wrap:wrap">
+    <a class="open-btn" id="d-open" href="#" target="_blank" rel="noopener">Open paper ↗</a>
+    <button class="mini-btn" id="d-copy">Copy link</button>
+    <button class="mini-btn" onclick="document.getElementById('detailDialog').close()">Close</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast">Link copied</div>
+
+<script>
+const API = "http://127.0.0.1:8000";
+const $ = id => document.getElementById(id);
+const classSel = $("f-class");
+for (let c = 1; c <= 12; c++) { const o = document.createElement("option"); o.value = c; o.textContent = "Class " + c; classSel.appendChild(o); }
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+const TYPE_LABEL = { previous_year_question_paper:"Previous-year paper", sample_paper:"Sample paper", question_bank:"Question bank", answer_key:"Answer key", marking_scheme:"Marking scheme", unknown:"Document" };
+let state = { page: 1 };
+
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800); }
+
+async function loadStatus(){
+  try{
+    const h = await (await fetch(API+"/api/health")).json();
+    const s = await (await fetch(API+"/api/sources/status")).json();
+    $("apiDot").className = "dot " + (h.status==="ok" ? "ok" : "bad");
+    $("apiPillText").innerHTML = `API <b style="color:${h.status==="ok"?"#34d399":"#fbbf24"}">${esc(h.status)}</b> · DB ${esc(h.database)} · <code>127.0.0.1:8000</code>`;
+    $("statusList").innerHTML = s.sources.map(x=>{
+      const cls = x.status==="ok" ? "ok" : (x.status==="unknown" ? "" : "bad");
+      const label = x.status==="unknown" ? "not checked yet" : x.status;
+      return `<div class="src-row"><span class="dot ${cls}"></span><div><b>${esc(x.source_name)}</b><span class="st">${esc(label)}</span>${x.last_error?`<span class="err">${esc(x.last_error)}</span>`:""}</div></div>`;
+    }).join("");
+  }catch(e){
+    $("apiDot").className = "dot bad";
+    $("apiPillText").innerHTML = `API <b style="color:#f87171">unreachable</b> · check backend on :8000`;
+    $("statusList").innerHTML = `<div class="src-row"><span class="dot bad"></span><div><b>Backend not reachable</b><span class="err">${esc(e.message)} — start: uvicorn app.main:app --port 8000</span></div></div>`;
+  }
+}
+
+function buildUrl(forceRefresh){
+  const p = new URLSearchParams({ q:$("q").value.trim(), page:state.page, page_size:$("f-size").value });
+  if ($("f-board").value) p.set("board", $("f-board").value);
+  if ($("f-class").value) p.set("class_level", $("f-class").value);
+  if ($("f-year").value) p.set("year", $("f-year").value);
+  if ($("f-doctype").value) p.set("document_type", $("f-doctype").value);
+  if (forceRefresh) p.set("force_refresh","true");
+  return API+"/api/search?"+p;
+}
+
+function skeletons(n){ return Array.from({length:n},()=>`<div class="skel"><i style="width:72%"></i><i style="width:52%"></i><i></i></div>`).join(""); }
+
+async function doSearch(forceRefresh=false){
+  const btn=$("searchBtn"), rbtn=$("refreshBtn");
+  btn.disabled=rbtn.disabled=true; btn.textContent="Searching…";
+  $("results").innerHTML = skeletons(3);
+  $("resultMeta").textContent = forceRefresh ? "Fresh search — crawling official board websites live…" : "Searching database + live sources…";
+  $("pager").hidden = true;
+  try{
+    const resp = await fetch(buildUrl(forceRefresh));
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail ? JSON.stringify(data.detail) : "HTTP "+resp.status);
+    const pq = data.parsed_query;
+    const srcs = (data.sources_attempted||[]).map(s=>`${s.source}: ${s.status}`).join(" · ");
+    $("resultMeta").innerHTML =
+      `<b style="color:var(--text)">${data.total} result${data.total===1?"":"s"}</b><span class="sep">·</span><span>${data.cache_hit?"from cache":"freshly discovered"}</span>` +
+      `<span class="sep">·</span><span>board ${esc(pq.board||"—")} · class ${pq.class_level||"—"} · ${esc(pq.subject||"")}${pq.year?" · "+pq.year:""}</span>` +
+      (srcs?`<span class="sep">·</span><span>${esc(srcs)}</span>`:"");
+    if (!data.results.length){
+      $("results").innerHTML = `<div class="empty"><div class="big">🔍</div><b>No papers found</b><br>Try a broader query, another year, or press <b>↻ Fresh</b> to re-crawl the official source.${srcs.includes("unavailable")?"<br><span style='color:#fca5a5'>A source is currently unavailable — see Sources panel.</span>":""}</div>`;
+    } else {
+      $("results").innerHTML = data.results.map(r=>`
+        <article class="card t-${esc(r.document_type||"unknown")}">
+          <h3>${esc(r.title)}</h3>
+          <div class="badges">
+            <span class="badge dtype">${esc(TYPE_LABEL[r.document_type]||r.document_type||"Document")}</span>
+            ${r.board?`<span class="badge">${esc(r.board)}${r.examination&&r.examination!==r.board?" · "+esc(r.examination):""}</span>`:""}
+            ${r.class_level?`<span class="badge">Class ${r.class_level}</span>`:""}
+            ${r.subject?`<span class="badge">${esc(r.subject)}</span>`:""}
+            ${r.year?`<span class="badge">${r.year}</span>`:""}
+            ${r.file_type?`<span class="badge">${esc(r.file_type.toUpperCase())}${r.file_type.toLowerCase()==="zip"?" bundle":""}</span>`:""}
+            <span class="badge v-${esc(r.verification_status||"discovered")}">${esc(r.verification_status||"discovered")}</span>
+            ${r.is_scanned?`<span class="badge v-discovered">scanned · OCR needed</span>`:""}
+          </div>
+          <div class="actions">
+            <a class="open-btn" href="${esc(r.pdf_url)}" target="_blank" rel="noopener">Open paper ↗</a>
+            <button class="mini-btn" data-detail="${r.id}">Details</button>
+            <button class="mini-btn" data-copy="${esc(r.pdf_url)}">Copy link</button>
+            <span class="score">relevance ${r.relevance_score ?? "—"}</span>
+          </div>
+          <div class="src"><b>${esc(r.source_name||"")}</b> · ${esc(r.source_domain|| "")}${r.source_page_url?` · found on <a href="${esc(r.source_page_url)}" target="_blank" rel="noopener">${esc(r.source_page_url)}</a>`:""}</div>
+        </article>`).join("");
+      document.querySelectorAll("[data-detail]").forEach(b=>b.onclick=()=>showDetail(b.dataset.detail));
+      document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(b.dataset.copy); toast("Document link copied"); }catch{ toast("Copy failed — open the paper and copy from the address bar"); } });
+    }
+    const pages = Math.max(1, Math.ceil(data.total/data.page_size));
+    $("pager").hidden = data.total===0;
+    $("pageInfo").textContent = `Page ${data.page} of ${pages}`;
+    $("prevBtn").disabled = data.page<=1;
+    $("nextBtn").disabled = data.page>=pages;
+  }catch(e){
+    $("resultMeta").textContent = "";
+    $("results").innerHTML = `<div class="error-box"><b>Search failed</b><br>${esc(e.message)}<br><button class="btn ghost" onclick="doSearch(false)">Retry</button></div>`;
+  }finally{
+    btn.disabled=rbtn.disabled=false; btn.textContent="Search";
+    loadStatus();
+  }
+}
+
+async function showDetail(id){
+  const d=$("detailDialog");
+  $("d-title").textContent="Loading…"; $("d-badges").innerHTML=""; $("d-fields").innerHTML=""; $("d-text").textContent="—"; $("d-open").style.display="none";
+  d.showModal();
+  try{
+    const r = await (await fetch(`${API}/api/papers/${id}`)).json();
+    if (r.error) throw new Error(r.error.message);
+    $("d-title").textContent = r.title;
+    $("d-badges").innerHTML = `<span class="badge dtype">${esc(TYPE_LABEL[r.document_type]||r.document_type||"")}</span><span class="badge v-${esc(r.verification_status||"discovered")}">${esc(r.verification_status||"")}</span>${r.file_type?`<span class="badge">${esc(r.file_type.toUpperCase())}</span>`:""}`;
+    const fields = [["Board",r.board],["Examination",r.examination],["Class",r.class_level?("Class "+r.class_level):null],["Subject",r.subject],["Year",r.year],["Medium",r.medium],["Document type",TYPE_LABEL[r.document_type]||r.document_type],["Verification",r.verification_status],["Pages",r.page_count],["Scanned / OCR",r.is_scanned?"yes — needs OCR":"no"],["Source",r.source_name],["First discovered",r.first_discovered_at],["Last checked",r.last_checked_at]];
+    $("d-fields").innerHTML = fields.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v ?? "—")}</dd></div>`).join("") +
+      `<div style="grid-column:1/-1"><dt>Document URL</dt><dd class="mono"><a href="${esc(r.pdf_url)}" target="_blank" rel="noopener">${esc(r.pdf_url)}</a></dd></div>` +
+      (r.content_hash?`<div style="grid-column:1/-1"><dt>Content hash (SHA-256)</dt><dd class="mono">${esc(r.content_hash)}</dd></div>`:"");
+    $("d-text").textContent = r.extracted_text || "(not extracted yet — this document was discovered but not downloaded for validation, or it is a scanned PDF needing OCR)";
+    const open=$("d-open"); open.href=r.pdf_url; open.style.display="";
+    $("d-copy").onclick = async()=>{ try{ await navigator.clipboard.writeText(r.pdf_url); toast("Document link copied"); }catch{ toast("Copy failed"); } };
+  }catch(e){
+    $("d-title").textContent="Could not load paper";
+    $("d-fields").innerHTML=`<dd>${esc(e.message)}</dd>`;
+  }
+}
+
+$("searchForm").onsubmit = e=>{ e.preventDefault(); state.page=1; doSearch(false); };
+$("refreshBtn").onclick = ()=>{ state.page=1; doSearch(true); };
+$("prevBtn").onclick = ()=>{ state.page--; doSearch(false); window.scrollTo({top:0,behavior:"smooth"}); };
+$("nextBtn").onclick = ()=>{ state.page++; doSearch(false); window.scrollTo({top:0,behavior:"smooth"}); };
+document.querySelectorAll("[data-q]").forEach(c=>c.onclick=()=>{ $("q").value=c.dataset.q; state.page=1; doSearch(false); });
+document.addEventListener("keydown",e=>{ if(e.key==="/" && document.activeElement.tagName!=="INPUT" && document.activeElement.tagName!=="SELECT"){ e.preventDefault(); $("q").focus(); $("q").select(); }});
+$("detailDialog").addEventListener("click",e=>{ if(e.target.id==="detailDialog") e.target.close(); });
+
+loadStatus();
+doSearch(false);
+</script>
+</body>
+</html>
